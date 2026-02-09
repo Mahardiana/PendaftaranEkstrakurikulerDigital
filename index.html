@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Eskul - Modern Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #6366f1; 
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+            --bg: #f8fafc; 
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-sizing: border-box; }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+            margin: 0; 
+            color: #1e293b;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- EFEK GELEMBUNG MELAYANG --- */
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bubble {
+    position: absolute;
+    bottom: -100px;
+    /* Mengubah background menjadi pink transparan */
+    background: rgba(255, 182, 193, 0.4); 
+    /* Mengubah border agar senada dengan pink */
+    border: 1px solid rgba(255, 105, 180, 0.3); 
+    border-radius: 50%;
+    backdrop-filter: blur(2px);
+    animation: floatUp 15s infinite ease-in;
+}
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+        /* ------------------------------- */
+
+        nav { 
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            display: flex; 
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-logo {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            /* Efek Silau Berjalan */
+            background: linear-gradient(to right, #1e293b 0%, #1e293b 40%, #ffffff 50%, #1e293b 60%, #1e293b 100%);
+            background-size: 200% auto;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-text p { margin: 0; font-size: 0.75rem; color: #64748b; font-weight: 500; }
+        .nav-menu { display: flex; gap: 10px; }
+        .nav-link { color: #64748b; padding: 10px 20px; cursor: pointer; font-weight: 600; border-radius: 10px; font-size: 0.85rem; }
+        .nav-link:hover { background: rgba(99, 102, 241, 0.1); color: var(--primary); }
+        .nav-link.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3); }
+
+        .page { 
+            display: none; 
+            max-width: 1100px; 
+            margin: 40px auto; 
+            background: var(--glass);
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.5);
+            opacity: 0;
+            position: relative;
+        }
+
+        .page.active { display: block; animation: slideUp 0.6s forwards ease-out; }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h2 { 
+            text-align: center; 
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; color: #475569; }
+        input, textarea { width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        .signature-wrapper { border: 2px dashed #cbd5e1; background: #f8fafc; border-radius: 16px; position: relative; margin: 10px auto; max-width: 400px; overflow: hidden; }
+        canvas { width: 100%; height: 120px; cursor: crosshair; touch-action: none; }
+        .clear-btn { position: absolute; top: 10px; right: 10px; background: #fee2e2; color: #ef4444; border: none; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold; }
+
+        .eskul-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 20px 0; }
+        .eskul-item { background: white; border: 2px solid #f1f5f9; padding: 12px; border-radius: 12px; display: flex; align-items: center; font-size: 14px; cursor: pointer; }
+        .eskul-item:has(input:checked) { border-color: var(--primary); background: rgba(99, 102, 241, 0.05); color: var(--primary); }
+        .eskul-item input { width: auto; margin-right: 12px; accent-color: var(--primary); }
+
+        button.main-btn { width: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); color: white; border: none; padding: 16px; border-radius: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4); }
+
+        .data-card-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 25px; margin-top: 20px; }
+        .data-card { background: white; border-radius: 20px; padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); position: relative; }
+        .card-header { background: linear-gradient(45deg, #6366f1, #a855f7); padding: 15px 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .card-header h3 { margin: 0; font-size: 1.1rem; letter-spacing: 0.5px; }
+        .card-id { font-size: 0.7rem; opacity: 0.8; font-family: monospace; }
+        .card-body { padding: 20px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 15px; }
+        .info-section p { margin: 8px 0; font-size: 0.85rem; line-height: 1.4; color: #475569; }
+        .info-section strong { color: #1e293b; display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; margin-bottom: 2px; }
+        .card-tag { grid-column: span 2; background: #f1f5f9; color: #475569; padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600; border-left: 4px solid var(--primary); }
+        .card-ttd-box { border: 1px solid #f1f5f9; background: #fafafa; border-radius: 12px; padding: 10px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+        .card-ttd-box img { max-width: 100%; height: auto; max-height: 70px; object-fit: contain; }
+        .card-ttd-box span { font-size: 10px; color: #94a3b8; margin-top: 5px; font-weight: bold; }
+        .card-footer { padding: 15px 20px; background: #f8fafc; border-top: 1px solid #f1f5f9; display: flex; gap: 10px; }
+        .btn-card { flex: 1; padding: 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }
+        .btn-print { background: #0ea5e9; color: white; }
+        .btn-delete { background: white; color: #ef4444; border: 1px solid #fee2e2; }
+        .btn-delete:hover { background: #ef4444; color: white; }
+
+        #print-only { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-only, #print-only * { visibility: visible; }
+            #print-only { display: block; position: absolute; top: 0; left: 0; width: 100%; padding: 0; background: white; color: black; }
+            .kop { text-align: center; border-bottom: 3px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
+            .kop h1 { font-size: 22pt; margin: 0; }
+            .kop p { font-size: 10pt; margin: 5px 0; }
+            .print-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            .print-table td { padding: 12px 8px; vertical-align: top; border-bottom: 1px solid #ddd; font-size: 12pt; }
+            .label-td { width: 30%; font-weight: bold; }
+            .ttd-container { margin-top: 50px; display: flex; justify-content: space-between; width: 100%; }
+            .ttd-box { text-align: center; width: 40%; }
+            .ttd-space { height: 100px; display: flex; align-items: center; justify-content: center; }
+            .ttd-space img { max-height: 80px; }
+            @page { margin: 2cm; }
+        }
+
+        @media (max-width: 600px) {
+            nav { flex-direction: column; gap: 15px; text-align: center; }
+            .brand-container { justify-content: center; }
+            .data-card-container { grid-template-columns: 1fr; }
+            .card-body { grid-template-columns: 1fr; }
+            .card-ttd-box { order: -1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bubble-container" id="bubble-bg"></div>
+
+<nav>
+    <div class="brand-container">
+        <div class="brand-logo">
+            <img src="logosmansa.png" alt="Logo Smansa">
+        </div>
+        <div class="brand-text">
+            <h1>WEB PENDAFTARAN EKSTRAKULIKULER</h1>
+            <p>By Gisya</p>
+        </div>
+    </div>
+    <div class="nav-menu">
+        <div class="nav-link active" onclick="switchPage('pendaftaran')">PENDAFTARAN</div>
+        <div class="nav-link" onclick="switchPage('riwayat')">RIWAYAT PROFIL</div>
+    </div>
+</nav>
+
+<div id="pendaftaran" class="page active">
+    <h2>Form Pendaftaran Eskul</h2>
+    <form id="regForm">
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="Masukkan nama" required>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label>Kelas/Jurusan</label>
+                <input type="text" id="kelas" placeholder="Contoh: XII IPA 1" required>
+            </div>
+            <div class="form-group">
+                <label>Nomor HP/WhatsApp</label>
+                <input type="number" id="nomor" placeholder="0812..." required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Alamat Lengkap</label>
+            <textarea id="alamat" rows="2" placeholder="Alamat domisili saat ini" required></textarea>
+        </div>
+        
+        <label>Pilih Ekstrakurikuler:</label>
+        <div class="eskul-grid">
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Paskibra"> Paskibra</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Pramuka"> Pramuka</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Futsal"> Futsal</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Musik"> Musik</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Radio"> Radio</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Titik Fokus"> Titik Fokus</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Tari"> Tari</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Robotik"> Robotik</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Biologi"> Biologi</label>
+            <label class="eskul-item"><input type="checkbox" name="eskul" value="Kimia"> Kimia</label>
+        </div>
+        
+        <div class="form-group">
+            <label>Alasan Bergabung</label>
+            <textarea id="alasan" rows="2" placeholder="Tuliskan motivasimu secara singkat..." required></textarea>
+        </div>
+
+        <div class="form-group" style="text-align: center;">
+            <label>Tanda Tangan Digital</label>
+            <div class="signature-wrapper">
+                <canvas id="signature-pad"></canvas>
+                <button type="button" class="clear-btn" id="clear">Reset</button>
+            </div>
+        </div>
+
+        <button type="submit" class="main-btn">KIRIM PENDAFTARAN</button>
+    </form>
+</div>
+
+<div id="riwayat" class="page">
+    <h2>Riwayat Profil Pendaftar</h2>
+    <div id="cardContainer" class="data-card-container"></div>
+</div>
+
+<div id="print-only">
+    <div class="kop">
+        <h1>FORMULIR PENDAFTARAN EKSTRAKURIKULER</h1>
+        <p>Sistem Informasi Digital Sekolah - Tahun Ajaran 2026/2027</p>
+    </div>
+    <table class="print-table" id="print-table-content"></table>
+    <div class="ttd-container">
+        <div class="ttd-box">
+            <p>Mengetahui,</p>
+            <p>Panitia Pendaftaran</p>
+            <div class="ttd-space"></div>
+            <p>( ____________________ )</p>
+        </div>
+        <div class="ttd-box">
+            <p>Surakarta, <span id="print-date"></span></p>
+            <p>Pendaftar,</p>
+            <div class="ttd-space">
+                <img id="print-ttd-img" src="" alt="TTD">
+            </div>
+            <p><strong id="print-nama-bawah"></strong></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- SCRIPT GELEMBUNG --- */
+   function createBubbles() {
+    const container = document.getElementById('bubble-bg');
+    const bubbleCount = 20; // Menambah jumlah gelembung agar lebih meriah
+    for (let i = 0; i < bubbleCount; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        
+        // Variasi ukuran
+        const size = Math.random() * 60 + 20 + 'px';
+        bubble.style.width = size;
+        bubble.style.height = size;
+        
+        // Variasi posisi dan kecepatan
+        bubble.style.left = Math.random() * 100 + 'vw';
+        bubble.style.animationDuration = Math.random() * 8 + 7 + 's';
+        bubble.style.animationDelay = Math.random() * 5 + 's';
+        
+        // Memberikan sedikit variasi warna pink secara acak
+        const pinkVibes = ['rgba(255, 192, 203, 0.5)', 'rgba(255, 182, 193, 0.4)', 'rgba(255, 105, 180, 0.3)'];
+        bubble.style.background = pinkVibes[Math.floor(Math.random() * pinkVibes.length)];
+        
+        container.appendChild(bubble);
+    }
+}
+    createBubbles();
+
+    let db = JSON.parse(localStorage.getItem('eskul_data')) || [];
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+
+    function resizeCanvas() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        ctx.scale(ratio, ratio);
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#1e293b';
+    }
+    window.onload = resizeCanvas;
+    window.onresize = resizeCanvas;
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    const startDrawing = (e) => { isDrawing = true; const pos = getPos(e); ctx.beginPath(); ctx.moveTo(pos.x, pos.y); if(e.type === 'touchstart') e.preventDefault(); };
+    const draw = (e) => { if(!isDrawing) return; const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); if(e.type === 'touchmove') e.preventDefault(); };
+    const stopDrawing = () => { isDrawing = false; };
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('touchstart', startDrawing, {passive: false});
+    canvas.addEventListener('touchmove', draw, {passive: false});
+    canvas.addEventListener('touchend', stopDrawing);
+
+    document.getElementById('clear').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        const links = document.querySelectorAll('.nav-link');
+        if(pageId === 'pendaftaran') links[0].classList.add('active');
+        else links[1].classList.add('active');
+        if(pageId === 'riwayat') renderCards();
+    }
+
+    document.getElementById('regForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const eskul = Array.from(document.querySelectorAll('input[name="eskul"]:checked')).map(cb => cb.value);
+        if(eskul.length === 0) return alert("Pilih minimal satu eskul!");
+        
+        const namaPendaftar = document.getElementById('nama').value;
+        const maba = {
+            id: Date.now(),
+            nama: namaPendaftar,
+            kelas: document.getElementById('kelas').value,
+            nomor: document.getElementById('nomor').value,
+            alamat: document.getElementById('alamat').value,
+            alasan: document.getElementById('alasan').value,
+            eskul: eskul.join(", "),
+            ttd: canvas.toDataURL(),
+            tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+        };
+        
+        db.push(maba);
+        localStorage.setItem('eskul_data', JSON.stringify(db));
+        
+        // Menampilkan ucapan terima kasih yang lebih personal
+        alert("Terima kasih, " + namaPendaftar + "! \nData pendaftaran Anda telah berhasil kami simpan. \n\nSemangat bergabung di ekstrakurikuler pilihanmu!");
+        
+        this.reset();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        switchPage('riwayat');
+    });
+
+    function renderCards() {
+        const container = document.getElementById('cardContainer');
+        container.innerHTML = db.length ? db.map((item, index) => `
+            <div class="data-card">
+                <div class="card-header">
+                    <h3>${item.nama}</h3>
+                    <span class="card-id">#ID-${item.id.toString().slice(-6)}</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-section">
+                        <p><strong>Kelas / Jurusan</strong>${item.kelas}</p>
+                        <p><strong>Kontak WhatsApp</strong>${item.nomor}</p>
+                        <p><strong>Domisili</strong>${item.alamat}</p>
+                    </div>
+                    <div class="card-ttd-box">
+                        <img src="${item.ttd}">
+                        <span>VERIFIED TTD</span>
+                    </div>
+                    <div class="card-tag">
+                        <strong>Eskul Dipilih:</strong>
+                        ${item.eskul}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn-card btn-print" onclick="printData(${item.id})">CETAK PDF</button>
+                    <button class="btn-card btn-delete" onclick="deleteData(${index})">HAPUS</button>
+                </div>
+            </div>
+        `).join('') : '<p style="text-align:center; color:#94a3b8; grid-column:1/-1; padding:50px;">Belum ada riwayat pendaftaran.</p>';
+    }
+
+    window.deleteData = function(index) {
+        if(confirm("Hapus data pendaftar ini?")) {
+            db.splice(index, 1);
+            localStorage.setItem('eskul_data', JSON.stringify(db));
+            renderCards();
+        }
+    }
+
+    window.printData = function(id) {
+        const item = db.find(d => d.id === id);
+        document.getElementById('print-nama-bawah').innerText = item.nama;
+        document.getElementById('print-ttd-img').src = item.ttd;
+        document.getElementById('print-date').innerText = item.tanggal || new Date().toLocaleDateString('id-ID');
+        document.getElementById('print-table-content').innerHTML = `
+            <tr><td class="label-td">Nomor Pendaftaran</td><td>: #REG-${item.id.toString().slice(-6)}</td></tr>
+            <tr><td class="label-td">Nama Lengkap</td><td>: ${item.nama}</td></tr>
+            <tr><td class="label-td">Kelas / Jurusan</td><td>: ${item.kelas}</td></tr>
+            <tr><td class="label-td">No. WhatsApp</td><td>: ${item.nomor}</td></tr>
+            <tr><td class="label-td">Alamat Domisili</td><td>: ${item.alamat}</td></tr>
+            <tr><td class="label-td">Pilihan Eskul</td><td>: ${item.eskul}</td></tr>
+            <tr><td class="label-td">Alasan Bergabung</td><td>: ${item.alasan}</td></tr>
+        `;
+        window.print();
+    }
+</script>
+</body>
+</html>
